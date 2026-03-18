@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Earn Money </title>
+
+  <script src='//libtl.com/sdk.js' data-zone='10738596' data-sdk='show_10738596'></script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #121212; color: #ffffff; }
+    .dark-bg { background-color: #121212; }
+    .card-bg { background-color: #1e1e1e; }
+    .border-accent { border-color: #ff8c00; }
+    .text-accent { color: #ff8c00; }
+    .btn, .btn-accent, .btn-outline-accent { transition: all 0.2s ease-in-out; transform: scale(1); }
+    .btn:active, .btn-accent:active, .btn-outline-accent:active { transform: scale(0.95); }
+    .btn-accent { background-color: #ff8c00; color: #121212; font-weight: bold; }
+    .btn-accent:hover { background-color: #e67e00; }
+    .btn-outline-accent { border: 1px solid #ff8c00; color: #ff8c00; }
+    .btn-outline-accent:hover { background-color: #ff8c00; color: #121212; }
+    .input-field { background-color: #2c2c2c; border: 1px solid #444; color: white; }
+    .main-page { display: none; }
+    .main-page.active { display: flex; animation: fadeIn 0.5s ease-in-out; }
+    .sub-page { display: none; }
+    .sub-page.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+    .bottom-nav a.active { color: #ff8c00; }
+    .notification-dot {
+      position: absolute; top: -2px; right: -2px; width: 10px; height: 10px;
+      background-color: #ef4444; border-radius: 50%; border: 2px solid #121212; display: none;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .ip-warning { background-color: #dc2626; color: white; padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: center; display: none; }
+
+    /* --- Spin Wheel Style --- */
+    #wheel-container { position: relative; width: 260px; height: 260px; margin: 20px auto; }
+    #wheel {
+      width: 100%; height: 100%; border-radius: 50%; border: 5px solid #334155;
+      position: relative; overflow: hidden; transition: transform 4s cubic-bezier(0.1, 0.7, 0.1, 1);
+      background: conic-gradient(
+          #ef4444 0deg 60deg, #3b82f6 60deg 120deg, #eab308 120deg 180deg,
+          #22c55e 180deg 240deg, #a855f7 240deg 300deg, #f97316 300deg 360deg
+      );
+    }
+    .wheel-label {
+      position: absolute; width: 50%; height: 50%; transform-origin: bottom right;
+      left: 0; top: 0; padding: 10px; font-weight: 800; font-size: 14px; color: white;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); text-align: center;
+    }
+    #wheel-pointer {
+      position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent;
+      border-top: 25px solid white; z-index: 30;
+    }
+  </style>
+</head>
+
+<body class="max-w-md mx-auto">
+
+  <div id="loader" class="hidden fixed inset-0 dark-bg bg-opacity-75 flex items-center justify-center z-50">
+    <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-accent"></div>
+  </div>
+
+  <div id="ip-warning" class="ip-warning">
+    ⚠️ Warning: Multiple device detected! You can only use one device per account.
+  </div>
+
+  <div id="timer-modal" class="hidden fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-6">
+    <div class="bg-gray-800 rounded-lg p-8 w-full max-w-sm text-center">
+      <h3 class="text-xl font-bold mb-4 text-accent">Please Wait</h3>
+      <div class="text-4xl font-bold mb-4" id="countdown-display">0</div>
+      <p class="text-gray-400 text-sm">কাজটি সম্পন্ন করতে অপেক্ষা করুন। ব্রাউজার বা অ্যাপ বন্ধ করবেন না।</p>
+    </div>
+  </div>
+
+  <div id="auth-section" class="min-h-screen p-6 flex-col justify-center main-page">
+    <h1 class="text-3xl font-bold text-center mb-2 text-accent">Quick Earn Money</h1>
+    <p class="text-center text-gray-400 mb-8">Login or Signup to continue</p>
+
+    <div id="auth-container">
+      <div id="login-view">
+        <input id="login-email" type="email" placeholder="Email" class="w-full p-3 rounded-lg input-field mb-4">
+        <input id="login-password" type="password" placeholder="Password" class="w-full p-3 rounded-lg input-field mb-4">
+        <button id="login-btn" class="w-full p-3 rounded-lg btn-accent mb-4">Login</button>
+        <p class="text-center text-gray-400">Don't have an account?
+          <a href="#" id="show-signup" class="font-semibold text-accent">Sign Up</a>
+        </p>
+      </div>
+
+      <div id="signup-view" class="hidden">
+        <input id="signup-name" type="text" placeholder="Full Name" class="w-full p-3 rounded-lg input-field mb-4">
+        <input id="signup-email" type="email" placeholder="Email" class="w-full p-3 rounded-lg input-field mb-4">
+        <input id="signup-password" type="password" placeholder="Password" class="w-full p-3 rounded-lg input-field mb-4">
+        <button id="signup-btn" class="w-full p-3 rounded-lg btn-accent mb-4">Sign Up</button>
+        <p class="text-center text-gray-400">Already have an account?
+          <a href="#" id="show-login" class="font-semibold text-accent">Login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-container" class="min-h-screen flex-col main-page">
+    <header class="flex items-center justify-between p-4 sticky top-0 bg-opacity-80 backdrop-blur-md z-10 dark-bg">
+      <h1 class="text-xl font-bold">Quick Earn Money </h1>
+      <div class="flex items-center space-x-4">
+        <div id="notification-bell" class="relative cursor-pointer">
+          <i data-lucide="bell" class="w-6 h-6"></i>
+          <div id="notification-dot" class="notification-dot"></div>
+        </div>
+        <i data-lucide="user" class="w-6 h-6 cursor-pointer" onclick="navigateTo('profile-page')"></i>
+      </div>
+    </header>
+
+    <main class="flex-grow">
+      <div id="home-page" class="p-4 space-y-6 sub-page">
+        <div class="card-bg p-4 rounded-lg flex items-center justify-between border-l-4 border-accent">
+          <div>
+            <p class="text-gray-400 text-sm">Your Balance</p>
+            <p class="text-3xl font-bold text-white"><span id="coin-balance">0</span> Coins</p>
+          </div>
+          <button onclick="navigateTo('wallet-page')" class="bg-white text-black font-semibold px-6 py-2 rounded-lg">Withdraw</button>
+        </div>
+
+        <section>
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 class="text-lg font-semibold">Daily Tasks</h2>
+              <p class="text-sm text-gray-400 mb-4">কয়েন আয় করতে নিচের টাস্কগুলো সম্পন্ন করুন।</p>
+            </div>
+            <p class="text-sm text-gray-400">Tasks Left: <span id="ads-left-count">...</span></p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="bg-orange-500 p-3 rounded-lg flex items-center justify-between text-black">
+              <div class="flex items-center space-x-3">
+                <span class="text-3xl">🤩</span>
+                <div>
+                  <h3 class="font-bold">Watch Video Ad</h3>
+                  <p class="text-xs font-medium">Instant Reward</p>
+                </div>
+              </div>
+              <button class="bg-white text-orange-500 font-bold px-6 py-2 rounded-lg text-sm btn" onclick="claimReward('interstitial')">Claim</button>
+            </div>
+
+            <div class="card-bg p-3 rounded-lg flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <i class="fab fa-telegram text-4xl" style="color: #0088cc;"></i>
+                <div>
+                  <h3 class="font-semibold">টেলিগ্রাম জয়েন করুন</h3>
+                  <p class="text-xs text-gray-400">Wait 20 Seconds</p>
+                </div>
+              </div>
+              <button class="bg-sky-600 text-white font-bold px-6 py-2 rounded-lg text-sm btn" onclick="visitWebsite('https://t.me/sumon68522', 20)">Join</button>
+            </div>
+
+            <div class="card-bg p-3 rounded-lg flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <i class="fab fa-youtube text-4xl" style="color: #FF0000;"></i>
+                <div>
+                  <h3 class="font-semibold">ইউটিউব সাবস্ক্রাইব করুন</h3>
+                  <p class="text-xs text-gray-400">Wait 20 Seconds</p>
+                </div>
+              </div>
+              <button class="bg-red-600 text-white font-bold px-6 py-2 rounded-lg text-sm btn" onclick="visitWebsite('https://youtube.com/@sumon_ai_bangla?si=VqHZIDzcYdXIh_Vn', 20)">Subscribe</button>
+            </div>
+
+            <div class="card-bg p-3 rounded-lg flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <span class="text-3xl">🌐</span>
+                <div>
+                  <h3 class="font-semibold">Website Visit 3</h3>
+                  <p class="text-xs text-gray-400">Wait 20 Seconds</p>
+                </div>
+              </div>
+              <button class="bg-blue-600 text-white font-bold px-6 py-2 rounded-lg text-sm btn" onclick="visitWebsite('https://iqxltd2.blogspot.com', 20)">Visit</button>
+            </div>
+
+            <div class="card-bg p-3 rounded-lg flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <span class="text-3xl">🖱</span>
+                <div>
+                  <h3 class="font-semibold">Special Task Click</h3>
+                  <p class="text-xs text-gray-400">Wait 30 Seconds</p>
+                </div>
+              </div>
+              <button class="bg-white text-black font-bold px-6 py-2 rounded-lg text-sm btn" onclick="claimReward('https://omg10.com/4/10738653')">Start</button>
+            </div>
+
+            <div class="card-bg p-3 rounded-lg flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <span class="text-3xl">🎡</span>
+                <div>
+                  <h3 class="font-semibold">Lucky Spin</h3>
+                  <p class="text-xs text-gray-400">Win Big Coins!</p>
+                </div>
+              </div>
+              <button class="bg-green-600 text-white font-bold px-6 py-2 rounded-lg text-sm btn" onclick="navigateTo('spin-page')">Play</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="spin-page" class="p-4 space-y-4 sub-page text-center">
+        <h2 class="text-2xl font-black text-accent mb-2 uppercase italic">Lucky Spin</h2>
+        <p class="text-sm text-gray-400 mb-4">অ্যাড দেখুন এবং স্পিন করে কয়েন জিতুন!</p>
+
+        <div id="wheel-container">
+          <div id="wheel-pointer"></div>
+          <div id="wheel">
+            <div class="wheel-label" style="transform: rotate(30deg) translate(25px, 5px);">50</div>
+            <div class="wheel-label" style="transform: rotate(90deg) translate(25px, 5px);">100</div>
+            <div class="wheel-label" style="transform: rotate(150deg) translate(25px, 5px);">150</div>
+            <div class="wheel-label" style="transform: rotate(210deg) translate(25px, 5px);">200</div>
+            <div class="wheel-label" style="transform: rotate(270deg) translate(25px, 5px);">250</div>
+            <div class="wheel-label" style="transform: rotate(330deg) translate(25px, 5px);">500</div>
+          </div>
+        </div>
+
+        <button id="ad-btn-spin" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold shadow-lg">WATCH AD TO UNLOCK</button>
+        <button id="spin-btn-action" class="hidden w-full bg-orange-500 text-black py-4 rounded-xl font-black animate-bounce shadow-xl">SPIN NOW!</button>
+        
+        <p class="mt-4 text-xs text-gray-500">Tasks Left: <span id="ads-left-spin" class="text-white font-bold">...</span></p>
+        <button onclick="navigateTo('home-page')" class="text-sm text-gray-400 underline mt-4">Back to Home</button>
+      </div>
+
+      <div id="wallet-page" class="p-4 space-y-6 sub-page">
+        <h2 class="text-xl font-bold text-center">My Wallet</h2>
+        <div class="card-bg p-4 rounded-lg">
+          <p class="text-sm text-gray-400 mb-1">Available Balance:</p>
+          <p class="text-3xl font-bold text-accent mb-4"><span id="wallet-coin-balance">0</span> Coins</p>
+          
+          <input id="withdraw-amount" type="number" placeholder="Enter amount" class="w-full p-3 rounded-lg input-field mb-3">
+          <select id="withdraw-method" class="w-full p-3 rounded-lg input-field mb-3">
+            <option value="Bkash">Bkash</option>
+            <option value="Nagad">Nagad</option>
+            <option value="Rocket">Rocket</option>
+          </select>
+          <input id="payment-number" type="number" placeholder="Account Number" class="w-full p-3 rounded-lg input-field mb-3">
+          <button id="withdraw-btn" class="w-full p-3 rounded-lg btn-accent">Request Withdrawal</button>
+          
+          <p class="text-xs text-gray-400 mt-4 text-center" id="min-withdrawal-info">Minimum: 5000 Coins=1000TK</p>
+          <p class="text-xs text-gray-400 mt-4 text-center" id="min-refer-info">সর্বনিম্ন:১০টি রেফার করুন</p>                                                        
+        </div>
+
+        <div>
+          <h3 class="font-semibold mb-3">History</h3>
+          <div id="withdrawal-history-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div id="refer-page" class="p-4 space-y-6 sub-page">
+        <h2 class="text-xl font-bold text-center">Refer & Earn</h2>
+        <div class="card-bg p-6 rounded-lg text-center">
+          <p class="text-gray-400 mb-2">Your Code</p>
+          <div class="bg-gray-800 p-3 rounded-lg flex items-center justify-center mb-4 border border-accent border-dashed">
+            <span id="referral-code" class="text-2xl font-bold tracking-widest text-accent">LOADING...</span>
+            <button id="copy-code-btn" class="ml-4"><i data-lucide="copy" class="w-5 h-5 text-gray-400"></i></button>
+          </div>
+          <button id="share-btn" class="w-full p-3 rounded-lg btn-accent">Share With Friends</button>
+        </div>
+      </div>
+
+      <div id="profile-page" class="p-4 space-y-6 sub-page text-center">
+        <div class="flex flex-col items-center">
+          <div class="w-20 h-20 bg-accent rounded-full flex items-center justify-center mb-4">
+             <i data-lucide="user" class="w-10 h-10 text-black"></i>
+          </div>
+          <h2 id="profile-name" class="text-xl font-bold">Loading...</h2>
+          <p id="profile-email" class="text-gray-400">...</p>
+        </div>
+        
+        <div class="card-bg p-4 rounded-lg">
+          <h3 class="font-semibold mb-3">Device Security</h3>
+          <p class="text-sm text-gray-400 mb-2">Current Device/IP:</p>
+          <p id="current-device-info" class="text-xs font-mono p-2 bg-gray-800 rounded"></p>
+          <p class="text-xs text-gray-400 mt-2">Only one device per account is allowed</p>
+        </div>
+        
+        <button id="logout-btn" class="w-full mt-4 p-3 rounded-lg bg-red-600 text-white font-bold">Logout</button>
+      </div>
+    </main>
+
+    <nav class="bottom-nav sticky bottom-0 grid grid-cols-4 items-center text-center py-2 card-bg border-t border-gray-800">
+      <a href="#" class="nav-link active" data-page="home-page"><i data-lucide="home" class="mx-auto w-5 h-5"></i><span class="text-[10px]">Home</span></a>
+      <a href="#" class="nav-link" data-page="wallet-page"><i data-lucide="wallet" class="mx-auto w-5 h-5"></i><span class="text-[10px]">Wallet</span></a>
+      <a href="#" class="nav-link" data-page="refer-page"><i data-lucide="users" class="mx-auto w-5 h-5"></i><span class="text-[10px]">Refer</span></a>
+      <a href="#" class="nav-link" data-page="profile-page"><i data-lucide="user" class="mx-auto w-5 h-5"></i><span class="text-[10px]">Profile</span></a>
+    </nav>
+  </div>
+
+  <div id="custom-alert" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[100] p-4">
+    <div class="bg-gray-800 rounded-lg p-6 w-full max-w-xs text-center border border-accent">
+      <p id="alert-message" class="mb-4 font-medium text-sm"></p>
+      <button id="alert-ok-btn" class="btn-accent px-8 py-2 rounded-lg text-sm">OK</button>
+    </div>
+  </div>
+
+  <script type="module">
+    // FIREBASE CONFIG
+    const firebaseConfig = {
+      apiKey: "AIzaSyB_jbdO4HNRbzweNe9rLzJ-FOUlr6PAvJE",
+      authDomain: "quick-earn-money-2d569.firebaseapp.com",
+      databaseURL: "https://quick-earn-money-2d569-default-rtdb.firebaseio.com",
+      projectId: "quick-earn-money-2d569",
+      storageBucket: "quick-earn-money-2d569.firebasestorage.app",
+      messagingSenderId: "490986123716",
+      appId: "1:490986123716:web:f1afca1f0669a8597bf491",
+      measurementId: "G-NHQ76GQEYL"
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, serverTimestamp, query, where, getDocs, orderBy, limit, deleteDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let userData = null;
+    let appConfig = { minWithdrawal: 5000, dailyAdLimit: 15 };
+    let userIP = null;
+    let deviceId = null;
+    let isSpinning = false;
+
+    const loader = document.getElementById('loader');
+    const timerModal = document.getElementById('timer-modal');
+    const countdownDisplay = document.getElementById('countdown-display');
+    const ipWarning = document.getElementById('ip-warning');
+
+    async function getIPAddress() {
+      try { const r = await fetch('https://api.ipify.org?format=json'); const d = await r.json(); return d.ip; } catch (e) { return 'unknown'; }
+    }
+
+    function generateDeviceId() {
+      let id = localStorage.getItem('device_id');
+      if (!id) { id = 'dev_' + Math.random().toString(36).substr(2, 15); localStorage.setItem('device_id', id); }
+      return id;
+    }
+
+    async function checkDeviceSecurity() {
+      const snap = await getDoc(doc(db, "users", currentUser.uid));
+      if (snap.exists()) {
+        const u = snap.data();
+        if (u.registeredDevice && u.registeredDevice.deviceId) {
+          if (u.registeredDevice.deviceId !== deviceId) {
+            ipWarning.style.display = 'block';
+            showAlert("⚠️ Multiple device detected!");
+            return false;
+          }
+        } else {
+          await updateDoc(doc(db, "users", currentUser.uid), {
+            registeredDevice: { deviceId, ip: userIP, registeredAt: serverTimestamp() }
+          });
+        }
+      }
+      return true;
+    }
+
+    async function checkActiveSession() {
+      const q = query(collection(db, "active_sessions"), where("userId", "==", currentUser.uid));
+      const snap = await getDocs(q);
+      if (!snap.empty && snap.docs[0].data().deviceId !== deviceId) {
+          ipWarning.style.display = 'block';
+          showAlert("Another device is active.");
+          await signOut(auth);
+          return false;
+      }
+      await setDoc(doc(db, "active_sessions", currentUser.uid), { userId: currentUser.uid, deviceId, ip: userIP, lastActive: serverTimestamp() });
+      return true;
+    }
+
+    window.onload = async () => {
+      // Create Lucide icons first
+      lucide.createIcons();
+      setupEventListeners();
+      userIP = await getIPAddress();
+      deviceId = generateDeviceId();
+      onAuthStateChanged(auth, handleAuthStateChange);
+    };
+
+    async function handleAuthStateChange(user) {
+      if (user) {
+        currentUser = user;
+        showLoader(true);
+        if (await checkActiveSession()) {
+          await fetchUserData();
+          await fetchAppConfig();
+          await checkDeviceSecurity();
+          updateUI();
+          showMainPage('app-container');
+        }
+        showLoader(false);
+      } else {
+        showMainPage('auth-section');
+      }
+    }
+
+    async function fetchUserData() {
+      const snap = await getDoc(doc(db, "users", currentUser.uid));
+      if (snap.exists()) { userData = snap.data(); }
+    }
+
+    async function fetchAppConfig() {
+      const snap = await getDoc(doc(db, "config", "main"));
+      if (snap.exists()) appConfig = snap.data();
+    }
+
+    function updateUI() {
+      if (!userData) return;
+      document.getElementById('coin-balance').textContent = userData.balance;
+      document.getElementById('wallet-coin-balance').textContent = userData.balance;
+      document.getElementById('profile-name').textContent = userData.name;
+      document.getElementById('profile-email').textContent = userData.email;
+      document.getElementById('referral-code').textContent = userData.referralCode;
+      
+      const today = new Date().toISOString().split('T')[0];
+      const count = userData.lastAdWatchDate === today ? userData.dailyAdCount : 0;
+      const left = (appConfig.dailyAdLimit || 15) - count;
+      document.getElementById('ads-left-count').textContent = left;
+      document.getElementById('ads-left-spin').textContent = left;
+      document.getElementById('current-device-info').textContent = `${deviceId.substring(0,10)}... | IP: ${userIP}`;
+    }
+
+    function navigateTo(pageId) {
+      document.querySelectorAll(".sub-page").forEach(p => p.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+      document.querySelectorAll(".nav-link").forEach(l => {
+        l.classList.remove("active", "text-accent");
+        if (l.dataset.page === pageId) l.classList.add("active", "text-accent");
+      });
+      if(pageId === 'wallet-page') loadWithdrawalHistory();
+    }
+
+    async function validateTask() {
+      const today = new Date().toISOString().split('T')[0];
+      const count = userData.lastAdWatchDate === today ? userData.dailyAdCount : 0;
+      if (count >= (appConfig.dailyAdLimit || 15)) { showAlert("আজকের কাজের লিমিট শেষ!"); return false; }
+      return true;
+    }
+
+    async function addReward(reward) {
+      const today = new Date().toISOString().split('T')[0];
+      const userRef = doc(db, "users", currentUser.uid);
+      let newCount = (userData.lastAdWatchDate === today ? (userData.dailyAdCount || 0) : 0) + 1;
+      const newBalance = (userData.balance || 0) + reward;
+      await updateDoc(userRef, { balance: newBalance, dailyAdCount: newCount, lastAdWatchDate: today });
+      userData.balance = newBalance; userData.dailyAdCount = newCount; userData.lastAdWatchDate = today;
+      updateUI();
+      showAlert(`অভিনন্দন! আপনি ${reward} কয়েন পেয়েছেন।`);
+    }
+
+    window.visitWebsite = async (url, sec) => {
+      if (!await validateTask()) return;
+      window.open(url, '_blank');
+      timerModal.classList.remove('hidden');
+      let timeLeft = sec;
+      countdownDisplay.textContent = timeLeft;
+      const intr = setInterval(async () => {
+        timeLeft--; countdownDisplay.textContent = timeLeft;
+        if (timeLeft <= 0) { clearInterval(intr); timerModal.classList.add('hidden'); await addReward(50); }
+      }, 1000);
+    }
+
+    // Spin Logic Implementation
+    const adBtnSpin = document.getElementById('ad-btn-spin');
+    const spinBtnAction = document.getElementById('spin-btn-action');
+    const wheel = document.getElementById('wheel');
+
+    adBtnSpin.onclick = async () => {
+      if (!await validateTask()) return;
+      adBtnSpin.innerText = "LOADING AD...";
+      // এখানে নতুন ফাংশন show_10738596 কল করা হয়েছে
+      if (typeof window.show_10738596 === 'function') {
+        window.show_10738596().then(() => {
+          adBtnSpin.classList.add('hidden');
+          spinBtnAction.classList.remove('hidden');
+          adBtnSpin.innerText = "WATCH AD TO UNLOCK";
+        }).catch(() => { showAlert("Ad Error!"); adBtnSpin.innerText = "WATCH AD TO UNLOCK"; });
+      } else {
+        // Fallback for testing if SDK is not present
+        setTimeout(() => { adBtnSpin.classList.add('hidden'); spinBtnAction.classList.remove('hidden'); }, 1500);
+      }
+    };
+
+    spinBtnAction.onclick = () => {
+      if (isSpinning) return;
+      isSpinning = true;
+      // Pre-defined rewards and their corresponding rotation degrees
+      const rewards = [
+        {amt: 50, deg: 3930}, {amt: 100, deg: 3870}, {amt: 150, deg: 3810},
+        {amt: 200, deg: 3750}, {amt: 250, deg: 3690}, {amt: 500, deg: 3630}
+      ];
+      const res = rewards[Math.floor(Math.random() * rewards.length)];
+      
+      // Set the spinning animation
+      wheel.style.transition = 'transform 4s cubic-bezier(0.1, 0.7, 0.1, 1)';
+      wheel.style.transform = `rotate(${res.deg}deg)`;
+
+      // Handle the result after the animation finishes
+      setTimeout(async () => {
+        await addReward(res.amt);
+        isSpinning = false;
+        
+        // Reset buttons and wheel position (silently, without animation)
+        spinBtnAction.classList.add('hidden');
+        adBtnSpin.classList.remove('hidden');
+        wheel.style.transition = 'none';
+        wheel.style.transform = `rotate(${res.deg % 360}deg)`;
+      }, 4500); // Wait slightly longer than the 4s animation
+    };
+
+    window.claimReward = async (type) => {
+      if (!await validateTask()) return;
+      if (type === 'dailyClick') {
+         timerModal.classList.remove('hidden');
+         let t = 30; countdownDisplay.textContent = t;
+         const i = setInterval(async () => { t--; countdownDisplay.textContent = t; if(t<=0){clearInterval(i); timerModal.classList.add('hidden'); await addReward(50);} }, 1000);
+         return;
+      }
+      // এখানে নতুন ফাংশন show_10738596 কল করা হয়েছে
+      if (typeof window.show_10738596 === 'function') {
+        showLoader(true);
+        try { await window.show_10738596(); await addReward(50); } catch (e) { showAlert("Error!"); }
+        showLoader(false);
+      }
+    };
+
+    async function handleSignup() {
+      const n = document.getElementById('signup-name').value;
+      const e = document.getElementById('signup-email').value;
+      const p = document.getElementById('signup-password').value;
+      if(!n || !e || !p) return showAlert("Fill all!");
+      showLoader(true);
+      try {
+        const res = await createUserWithEmailAndPassword(auth, e, p);
+        await updateProfile(res.user, { displayName: n });
+        await setDoc(doc(db, "users", res.user.uid), {
+          uid: res.user.uid, name: n, email: e, balance: 50, referralCode: Math.random().toString(36).substr(2,6).toUpperCase(),
+          dailyAdCount: 0, lastAdWatchDate: new Date().toISOString().split('T')[0],
+          registeredDevice: { deviceId, ip: userIP, registeredAt: serverTimestamp() }
+        });
+      } catch (err) { showAlert("Signup Failed!"); }
+      showLoader(false);
+    }
+
+    async function handleLogin() {
+      const e = document.getElementById('login-email').value;
+      const p = document.getElementById('login-password').value;
+      showLoader(true);
+      try { await signInWithEmailAndPassword(auth, e, p); } catch (err) { showAlert("Login Failed!"); }
+      showLoader(false);
+    }
+
+    async function handleWithdrawal() {
+      const amt = parseInt(document.getElementById('withdraw-amount').value);
+      const meth = document.getElementById('withdraw-method').value;
+      const num = document.getElementById('payment-number').value;
+      if (amt < appConfig.minWithdrawal || amt > userData.balance || !num) return showAlert("Check input!");
+      showLoader(true);
+      try {
+        await addDoc(collection(db, "withdrawals"), { userId: currentUser.uid, amount: amt, method: meth, number: num, status: "pending", createdAt: serverTimestamp() });
+        await updateDoc(doc(db, "users", currentUser.uid), { balance: userData.balance - amt });
+        userData.balance -= amt; updateUI(); showAlert("Sent!"); loadWithdrawalHistory();
+      } catch (e) { showAlert("Error!"); }
+      showLoader(false);
+    }
+
+    async function loadWithdrawalHistory() {
+      const list = document.getElementById('withdrawal-history-list');
+      list.innerHTML = "";
+      const q = query(collection(db, "withdrawals"), where("userId", "==", currentUser.uid), orderBy("createdAt", "desc"), limit(5));
+      const snap = await getDocs(q);
+      snap.forEach(d => {
+        const data = d.data();
+        list.innerHTML += `<div class="card-bg p-3 rounded-lg flex justify-between text-xs"><span>${data.amount} (${data.method})</span><span class="${data.status === 'pending' ? 'text-yellow-500' : 'text-green-500'}">${data.status}</span></div>`;
+      });
+    }
+
+    function setupEventListeners() {
+      document.getElementById('signup-btn').onclick = handleSignup;
+      document.getElementById('login-btn').onclick = handleLogin;
+      document.getElementById('logout-btn').onclick = () => signOut(auth);
+      document.getElementById('withdraw-btn').onclick = handleWithdrawal;
+      document.getElementById('copy-code-btn').onclick = () => { navigator.clipboard.writeText(userData.referralCode); showAlert("Copied!"); };
+      document.querySelectorAll('.nav-link').forEach(l => { l.onclick = (e) => { e.preventDefault(); navigateTo(l.dataset.page); }; });
+      document.getElementById('show-signup').onclick = () => { document.getElementById('login-view').classList.add('hidden'); document.getElementById('signup-view').classList.remove('hidden'); };
+      document.getElementById('show-login').onclick = () => { document.getElementById('signup-view').classList.add('hidden'); document.getElementById('login-view').classList.remove('hidden'); };
+    }
+
+    function showMainPage(id) { document.querySelectorAll('.main-page').forEach(p => p.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+    function showLoader(s) { loader.classList.toggle('hidden', !s); }
+    function showAlert(m) { document.getElementById('alert-message').textContent = m; document.getElementById('custom-alert').classList.remove('hidden'); document.getElementById('alert-ok-btn').onclick = () => document.getElementById('custom-alert').classList.add('hidden'); }
+    window.navigateTo = navigateTo;
+  </script>
+</body>
+</html>
